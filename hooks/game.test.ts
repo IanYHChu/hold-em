@@ -196,8 +196,9 @@ test('the blinds go up every six hands', () => {
   expect(blinds({ hand: 999 })).toEqual(BLINDS[BLINDS.length - 1])
 })
 
-test('whole Sit & Gos, every seat a bot: chips kept, and every one ends', () => {
-  for (const seed of [1, 2, 3, 4, 5, 6]) {
+// a test per game, each with room to run: mods run without a JIT, and a whole game is heavy
+for (const seed of [1, 2, 3, 4, 5, 6]) {
+  test(`a whole Sit & Go, every seat a bot: chips kept, and it ends (seed ${seed})`, { timeoutMs: 30_000 }, () => {
     let t = newGame(seed)
     for (let moves = 0; t.phase !== 'done'; moves++) {
       if (t.phase === 'act') t = act(t, YOU, decide(t, YOU, blinds(t)[1], rng(t.seed + 1)))
@@ -211,5 +212,5 @@ test('whole Sit & Gos, every seat a bot: chips kept, and every one ends', () => 
     expect(new Set(places).size).toBe(places.length)
     expect(t.players[YOU]!.place > 0).toBe(true)
     expect(t.hand < 400).toBe(true)
-  }
-})
+  })
+}

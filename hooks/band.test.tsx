@@ -4,7 +4,7 @@ import type { On } from 'claude-code'
 const BAND = {
   plugin: 'hold-em',
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 80, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 80, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
 
 const START = { cwd: '/repo', surface: 'terminal', isInteractive: true } as const
