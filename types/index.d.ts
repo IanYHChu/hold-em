@@ -57,6 +57,10 @@ export type Table = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'hold-em': { table: Table; isHidden: boolean; isLogShown: boolean; isLettered: boolean }
+    // seat: when the game was last called up; the others' are read to give way (hooks/seat.ts)
+    'hold-em': { table: Table; isHidden: boolean; isLogShown: boolean; isLettered: boolean; seat: number }
+    'mah-jong': { seat: number }
+    'code-quest': { seat: number }
+    'coin-pusher': { seat: number }
   }
 }

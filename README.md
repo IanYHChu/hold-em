@@ -83,6 +83,10 @@ Commands:
 - `/holdem`: hide or show the table (for when someone walks by)
 - `/holdem-new`: start a new Sit & Go, every stack back to 1,500
 
+With several [claude-mods-games](https://github.com/IanYHChu/claude-mods-games) games installed, one
+shows at a time, so their keys don't clash: a game's command calls it up, and the others wait where
+they were. The next session opens with the game you played last.
+
 ## Reading the table
 
 - **Rows 1 and 2**: one area per bot, in the order they act after you. The name and stack, `D` on
@@ -113,7 +117,8 @@ No antes. A Sit & Go usually takes 40 to 80 hands.
 
 Claude Code mods aren't sandboxed, so here is everything hold-em does: it draws the table, keeps
 the game and runs a timer through the Mods API, and registers the `/holdem` and `/holdem-new`
-commands. It doesn't read or write files, use the network or run programs, and it doesn't see your
+commands. It also reads when the marketplace's other games were last called up, to know whose turn
+it is to show. It doesn't read or write files, use the network or run programs, and it doesn't see your
 conversation with Claude or Claude's tool calls. The code imports only the Mods API and its own
 files; run `claude plugin validate .` to see which hooks it registers and which APIs it calls.
 

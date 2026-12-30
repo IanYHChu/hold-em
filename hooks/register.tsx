@@ -17,12 +17,14 @@
 //
 // The keys are letters, so they need the band focused (ctrl+x tab, or a click). The bots and the
 // dealer play on a fixed beat, and wait while the band is hidden.
-// /holdem shows or hides the band, /holdem-new starts a new Sit & Go.
+// /holdem shows or hides the band, /holdem-new starts a new Sit & Go. One game of the marketplace has
+// the band at a time (seat.ts): either command calls this one up.
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import type { Card, Table } from '../types'
 import { chips, color, label } from './cards'
+import { isSeated, restoreSeat, takeSeat } from './seat'
 import { YOU, act, blindSeats, blinds, dealt, handsToLevel, level, newGame, nextHand, ordinal, pot, resize, sizes, step, who } from './table'
 
 const REF = { plugin: 'hold-em', key: 'table' } as const
@@ -42,10 +44,11 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     // a new session deals; a hot reload keeps the table it holds
     if ((await $.state.get(REF)).version === 0) await $.state.set(REF, fresh())
+    await restoreSeat($)
     beat?.cancel()
     beat = $.clock.every(BEAT_MS, () => {
       void (async () => {
-        if (await read($, isHidden)) return
+        if ((await read($, isHidden)) || !(await isSeated($))) return
         const { phase } = await read($, table)
         if (phase !== 'ai' && phase !== 'deal') return
         await update($, table, step)
@@ -57,17 +60,20 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'holdem' }, async $ => {
-    const hidden = await update($, isHidden, h => !h)
+    const wasSeated = await isSeated($)
+    if (!wasSeated) await takeSeat($)
+    const hidden = await update($, isHidden, h => wasSeated && !h)
     return { text: hidden ? "Hold'em hidden (/holdem brings it back)." : "Hold'em shown above the prompt." }
   })
   on('command.run', { command: 'holdem-new' }, async $ => {
     await update($, table, fresh)
     await update($, isHidden, () => false)
+    await takeSeat($)
     return { text: "Hold'em: a new Sit & Go is dealt." }
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey || (await read($, isHidden))) return next(e)
+    if (e.props.hasSurvey || (await read($, isHidden)) || !(await isSeated($))) return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
     const t = await read($, table)
     const letters = await read($, isLettered)

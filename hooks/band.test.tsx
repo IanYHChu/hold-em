@@ -9,9 +9,11 @@ const BAND = {
 
 const START = { cwd: '/repo', surface: 'terminal', isInteractive: true } as const
 
-// the engine beneath a session start: a clock that moves when the test moves it, and the command table
+// the engine beneath a session start: a clock that moves when the test moves it, an empty store, and the
+// command table
 function boot(on: On) {
   const clock = mock.clock(on)
+  mock.store(on)
   on('command.register', (_$, e) => ({ value: { command: e.name } }))
   on('session.start', (_$, e) => ({ cwd: e.cwd }))
   return clock
